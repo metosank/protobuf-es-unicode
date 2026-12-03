@@ -290,7 +290,7 @@ function buildFileRegistry(
 }
 
 // Matches protoc's descriptor check, which allows a leading digit.
-const identifierRe = /^[A-Za-z0-9_]+$/;
+const identifierRe = /^[\p{L}\p{N}_]+$/u;
 
 /**
  * Throw an error if a name in the file is not a Protobuf identifier. Checks

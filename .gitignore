@@ -9,3 +9,8 @@ node_modules
 /packages/protobuf-example/users.binpb
 /deno/example/users.binpb
 /bun/example/users.binpb
+
+# Unicode fork build output
+/packaging/protobuf-unicode/dist/
+/packaging/protobuf-unicode/package.json
+/packaging/protobuf-unicode/LICENSE

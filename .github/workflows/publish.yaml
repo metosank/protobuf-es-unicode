@@ -1,28 +1,70 @@
-name: Publish Package
+name: Publish protobuf-unicode
 
-# Requires npm trusted publishing to be configured for each package.
-# Minimum versions: npm >= 11.5.1, Node.js >= 22.14.0.
-# See: https://docs.npmjs.com/trusted-publishers
+# This filename is referenced by the npm trusted publishing configuration for
+# @metosank/protobuf-unicode. Do not rename it without updating npm.
+#
+# Publishing is opt-in: the build runs by default, but the publish job only runs
+# when the "publish" workflow input is true.
 
 on:
-  push:
-    tags:
-      - "v*"
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: "Publish @metosank/protobuf-unicode to npm"
+        type: boolean
+        default: false
 
 permissions:
-  id-token: write # Required for OIDC, see https://docs.npmjs.com/trusted-publishers
   contents: read
 
 jobs:
-  publish:
+  build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+
+      - name: Build @bufbuild/protobuf
+        run: npm run build --workspace=@bufbuild/protobuf
+
+      - name: Assemble @metosank/protobuf-unicode
+        run: node packaging/protobuf-unicode/build.mjs
+
+      - name: Upload npm package
+        uses: actions/upload-artifact@v4
+        with:
+          name: protobuf-unicode-npm-package
+          path: packaging/protobuf-unicode
+
+  publish:
+    if: ${{ inputs.publish }}
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # npm trusted publishing
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: protobuf-unicode-npm-package
+          path: packaging/protobuf-unicode
+
+      - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
           registry-url: "https://registry.npmjs.org"
-      - run: npm ci
-      - run: npm run all
-      - run: node scripts/gh-diffcheck.js
-      - run: node scripts/publish.js
+
+      # Trusted publishing requires npm >= 11.5.1.
+      - run: npm install -g npm@latest
+
+      - name: Publish to npm
+        working-directory: packaging/protobuf-unicode
+        run: npm publish --access public --tag unicode --provenance
