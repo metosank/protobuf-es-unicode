@@ -62,9 +62,6 @@ jobs:
           node-version-file: .nvmrc
           registry-url: "https://registry.npmjs.org"
 
-      # Trusted publishing requires npm >= 11.5.1.
-      - run: npm install -g npm@latest
-
       - name: Publish to npm
         working-directory: packaging/protobuf-unicode
         run: npm publish --access public --tag unicode --provenance
