@@ -35,8 +35,10 @@ builds and tests normally. The publishable package is assembled in
 ## Publishing
 
 The workflow `.github/workflows/publish.yaml` is designed for npm trusted
-publishing. It only publishes when the `publish` workflow input is `true`, using the
-`latest` dist-tag.
+publishing. It publishes automatically for tags matching `v*-unicode.*`, or
+manually when the `publish` workflow input is `true`, using the `latest` dist-tag.
+The tag must match `packaging/protobuf-unicode/VERSION`, for example
+`v2.17.0-unicode.3`.
 
 ```bash
 # local build (does not publish)

@@ -3,8 +3,9 @@ name: Publish protobuf-unicode
 # This filename is referenced by the npm trusted publishing configuration for
 # @metosank/protobuf-unicode. Do not rename it without updating npm.
 #
-# Publishing is opt-in: the build runs by default, but the publish job only runs
-# when the "publish" workflow input is true.
+# The build runs on every trigger. The publish job runs automatically for tags
+# matching v*-unicode.*, or manually when the "publish" workflow input is true.
+# The tag must match packaging/protobuf-unicode/VERSION.
 
 on:
   workflow_dispatch:
@@ -13,6 +14,9 @@ on:
         description: "Publish @metosank/protobuf-unicode to npm"
         type: boolean
         default: false
+  push:
+    tags:
+      - "v*-unicode.*"
 
 permissions:
   contents: read
@@ -43,7 +47,7 @@ jobs:
           path: packaging/protobuf-unicode
 
   publish:
-    if: ${{ inputs.publish }}
+    if: ${{ github.event_name == 'push' || github.event.inputs.publish == 'true' }}
     needs: build
     runs-on: ubuntu-latest
     permissions:
@@ -61,6 +65,15 @@ jobs:
         with:
           node-version-file: .nvmrc
           registry-url: "https://registry.npmjs.org"
+
+      - name: Verify tag matches package version
+        if: github.event_name == 'push'
+        run: |
+          expected="v$(cat packaging/protobuf-unicode/VERSION)"
+          if [ "$GITHUB_REF_NAME" != "$expected" ]; then
+            echo "tag $GITHUB_REF_NAME does not match package version $expected" >&2
+            exit 1
+          fi
 
       - name: Publish to npm
         working-directory: packaging/protobuf-unicode
