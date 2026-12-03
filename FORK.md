@@ -35,7 +35,8 @@ builds and tests normally. The publishable package is assembled in
 ## Publishing
 
 The workflow `.github/workflows/publish.yaml` is designed for npm trusted
-publishing. It only publishes when the `publish` workflow input is `true`.
+publishing. It only publishes when the `publish` workflow input is `true`, using the
+`latest` dist-tag.
 
 ```bash
 # local build (does not publish)

@@ -64,4 +64,4 @@ jobs:
 
       - name: Publish to npm
         working-directory: packaging/protobuf-unicode
-        run: npm publish --access public --tag unicode --provenance
+        run: npm publish --access public --tag latest --provenance

@@ -33,7 +33,7 @@ that alias and force the dependency graph to use it:
 ```json
 {
   "dependencies": {
-    "@bufbuild/protobuf": "npm:@metosank/protobuf-unicode@2.17.0-unicode.2",
+    "@bufbuild/protobuf": "npm:@metosank/protobuf-unicode@latest",
     "@bufbuild/protoc-gen-es": "2.17.0"
   },
   "overrides": {
